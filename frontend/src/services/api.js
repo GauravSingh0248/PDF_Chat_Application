@@ -35,30 +35,149 @@ export async function deleteDocument(documentId) {
   });
 
   if (!response.ok) {
-    const error = await response.json();
-
-    throw new Error(error?.error?.message || "Failed to delete document.");
+    throw new Error(
+      await readApiError(response, "Failed to delete document."),
+    );
   }
 }
 
-export async function chatWithDocument(documentId, question) {
-  const response = await fetch(`${API_BASE_URL}/api/chat`, {
-    method: "POST",
+async function readApiError(response, fallbackMessage) {
+  try {
+    const error = await response.json();
+    return error?.error?.message || fallbackMessage;
+  } catch {
+    return fallbackMessage;
+  }
+}
 
+export async function createChatSession(documentId, title = null) {
+  const response = await fetch(`${API_BASE_URL}/api/chat/sessions`, {
+    method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-
     body: JSON.stringify({
       document_id: documentId,
-      question: question,
+      title: title || null,
     }),
   });
 
   if (!response.ok) {
-    const error = await response.json();
+    throw new Error(
+      await readApiError(response, "Failed to create chat session."),
+    );
+  }
 
-    throw new Error(error?.error?.message || "Failed to get answer.");
+  return response.json();
+}
+
+export async function listChatSessions(documentId, limit = 50, offset = 0) {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+  });
+
+  if (documentId) {
+    params.set("document_id", documentId);
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/chat/sessions?${params.toString()}`,
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      await readApiError(response, "Failed to load chat sessions."),
+    );
+  }
+
+  return response.json();
+}
+
+export async function getChatSession(sessionId) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/chat/sessions/${sessionId}`,
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      await readApiError(response, "Failed to load chat session."),
+    );
+  }
+
+  return response.json();
+}
+
+export async function getChatMessages(sessionId, limit = 100, offset = 0) {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+  });
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/chat/sessions/${sessionId}/messages?${params.toString()}`,
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      await readApiError(response, "Failed to load chat messages."),
+    );
+  }
+
+  return response.json();
+}
+
+export async function renameChatSession(sessionId, title) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/chat/sessions/${sessionId}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title }),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      await readApiError(response, "Failed to rename chat session."),
+    );
+  }
+
+  return response.json();
+}
+
+export async function deleteChatSession(sessionId) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/chat/sessions/${sessionId}`,
+    {
+      method: "DELETE",
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      await readApiError(response, "Failed to delete chat session."),
+    );
+  }
+}
+
+export async function sendChatMessage(sessionId, question, requestId) {
+  const response = await fetch(`${API_BASE_URL}/api/chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      session_id: sessionId,
+      question,
+      request_id: requestId,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(await readApiError(response, "Failed to get answer."));
   }
 
   return response.json();

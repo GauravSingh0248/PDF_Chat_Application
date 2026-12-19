@@ -1,6 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
+import AppShell from "../components/AppShell";
 import { generateQuiz, submitQuiz } from "../services/api";
 
 function QuizPage() {
@@ -109,63 +110,56 @@ function QuizPage() {
 
   if (!quiz && !result) {
     return (
-      <main className="quiz-page">
-        <header className="quiz-header">
+      <AppShell
+        title="Quiz"
+        subtitle="Generate an MCQ quiz from your document."
+        actions={
           <button
-            className="back-button"
+            type="button"
+            className="btn btn-secondary btn-sm"
             onClick={() => navigate("/documents")}
           >
-            ←
+            Back to documents
           </button>
+        }
+      >
+        <main className="quiz-page">
+          {error && <div className="alert alert-error">{error}</div>}
 
-          <div>
-            <p className="eyebrow">PDF QUIZ</p>
+          <section className="quiz-setup">
+            <div className="quiz-setup-card">
+              <div className="quiz-icon">?</div>
+              <p className="eyebrow">Create quiz</p>
+              <h2>How well do you know this PDF?</h2>
+              <p className="quiz-setup-description">
+                Choose the number of questions and test your understanding of
+                the document.
+              </p>
 
-            <h1>Test Your Knowledge</h1>
+              <label>Number of questions</label>
+              <select
+                value={numberOfQuestions}
+                onChange={(event) =>
+                  setNumberOfQuestions(Number(event.target.value))
+                }
+              >
+                <option value={5}>5 Questions</option>
+                <option value={10}>10 Questions</option>
+                <option value={15}>15 Questions</option>
+                <option value={20}>20 Questions</option>
+              </select>
 
-            <p>Generate an MCQ quiz from your document.</p>
-          </div>
-        </header>
-
-        {error && <div className="quiz-error">{error}</div>}
-
-        <section className="quiz-setup">
-          <div className="quiz-setup-card">
-            <div className="quiz-icon">?</div>
-
-            <p className="eyebrow">CREATE QUIZ</p>
-
-            <h2>How well do you know this PDF?</h2>
-
-            <p className="quiz-setup-description">
-              Choose the number of questions and test your understanding of the
-              document.
-            </p>
-
-            <label>Number of Questions</label>
-
-            <select
-              value={numberOfQuestions}
-              onChange={(event) =>
-                setNumberOfQuestions(Number(event.target.value))
-              }
-            >
-              <option value={5}>5 Questions</option>
-              <option value={10}>10 Questions</option>
-              <option value={15}>15 Questions</option>
-              <option value={20}>20 Questions</option>
-            </select>
-
-            <button
-              className="generate-quiz-button"
-              onClick={handleGenerateQuiz}
-              disabled={loading}
-            >
-              {loading ? "Generating..." : "Generate Quiz →"}
-            </button>
-          </div>
-        </section>
-      </main>
+              <button
+                className="generate-quiz-button"
+                onClick={handleGenerateQuiz}
+                disabled={loading}
+              >
+                {loading ? "Generating..." : "Generate quiz"}
+              </button>
+            </div>
+          </section>
+        </main>
+      </AppShell>
     );
   }
 
@@ -175,91 +169,85 @@ function QuizPage() {
 
   if (result) {
     return (
-      <main className="quiz-page">
-        <header className="quiz-header">
+      <AppShell
+        title="Quiz results"
+        subtitle="Review your answers and explanations."
+        actions={
           <button
-            className="back-button"
+            type="button"
+            className="btn btn-secondary btn-sm"
             onClick={() => navigate("/documents")}
           >
-            ←
+            Back to documents
           </button>
+        }
+      >
+        <main className="quiz-page">
+          <section className="quiz-result">
+            <div className="result-card">
+              <div className="result-score">
+                <span>{result.score}</span>
+                <small>/ {result.total_questions}</small>
+              </div>
 
-          <div>
-            <p className="eyebrow">QUIZ COMPLETE</p>
+              <p className="result-percentage">{result.percentage}%</p>
 
-            <h1>Your Results</h1>
-
-            <p>Here's how you performed.</p>
-          </div>
-        </header>
-
-        <section className="quiz-result">
-          <div className="result-card">
-            <div className="result-score">
-              <span>{result.score}</span>
-
-              <small>/ {result.total_questions}</small>
+              <p>
+                {result.score === result.total_questions
+                  ? "Perfect score. Excellent work."
+                  : result.score >= result.total_questions / 2
+                    ? "Good job. Keep learning."
+                    : "Keep practicing. You can improve."}
+              </p>
             </div>
 
-            <p className="result-percentage">{result.percentage}%</p>
+            <div className="quiz-results">
+              <h2>Answer review</h2>
 
-            <p>
-              {result.score === result.total_questions
-                ? "Perfect score! Excellent work."
-                : result.score >= result.total_questions / 2
-                  ? "Good job! Keep learning."
-                  : "Keep practicing. You can do better!"}
-            </p>
-          </div>
+              {result.results.map((item) => (
+                <article
+                  className={
+                    item.is_correct
+                      ? "result-item correct"
+                      : "result-item incorrect"
+                  }
+                  key={item.question_id}
+                >
+                  <div className="result-question-header">
+                    <span>Question {item.question_id}</span>
+                    <span>{item.is_correct ? "Correct" : "Incorrect"}</span>
+                  </div>
 
-          <div className="quiz-results">
-            <h2>Answer Review</h2>
-
-            {result.results.map((item) => (
-              <article
-                className={
-                  item.is_correct
-                    ? "result-item correct"
-                    : "result-item incorrect"
-                }
-                key={item.question_id}
-              >
-                <div className="result-question-header">
-                  <span>Question {item.question_id}</span>
-
-                  <span>{item.is_correct ? "✓ Correct" : "✕ Incorrect"}</span>
-                </div>
-
-                <p>
-                  Your answer:{" "}
-                  <strong>
-                    {String.fromCharCode(65 + item.selected_option)}
-                  </strong>
-                </p>
-
-                {!item.is_correct && (
                   <p>
-                    Correct answer:{" "}
+                    Your answer:{" "}
                     <strong>
-                      {String.fromCharCode(65 + item.correct_option)}
+                      {String.fromCharCode(65 + item.selected_option)}
                     </strong>
                   </p>
-                )}
 
-                <div className="result-explanation">
-                  <span>Explanation</span>
+                  {!item.is_correct && (
+                    <p>
+                      Correct answer:{" "}
+                      <strong>
+                        {String.fromCharCode(65 + item.correct_option)}
+                      </strong>
+                    </p>
+                  )}
 
-                  <p>{item.explanation}</p>
-                </div>
-              </article>
-            ))}
-          </div>
+                  <div className="result-explanation">
+                    <span>Explanation</span>
+                    <p>{item.explanation}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
 
-          <button className="generate-quiz-button" onClick={handleRetake}>
-            Take Quiz Again →
-          </button>
-        </section>
-      </main>
+            <button className="generate-quiz-button" onClick={handleRetake}>
+              Take quiz again
+            </button>
+          </section>
+        </main>
+      </AppShell>
     );
   }
 
@@ -276,116 +264,103 @@ function QuizPage() {
   const progress = ((currentQuestion + 1) / quiz.questions.length) * 100;
 
   return (
-    <main className="quiz-page">
-      {/* Header */}
-
-      <header className="quiz-header">
-        <button className="back-button" onClick={() => navigate("/documents")}>
-          ←
+    <AppShell
+      title="Quiz"
+      subtitle="Answer the questions based on your PDF."
+      actions={
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={() => navigate("/documents")}
+        >
+          Back to documents
         </button>
+      }
+    >
+      <main className="quiz-page">
+        {error && <div className="alert alert-error">{error}</div>}
 
-        <div>
-          <p className="eyebrow">PDF QUIZ</p>
-
-          <h1>Test Your Knowledge</h1>
-
-          <p>Answer the questions based on your PDF.</p>
-        </div>
-      </header>
-
-      {/* Error */}
-
-      {error && <div className="quiz-error">{error}</div>}
-
-      {/* Quiz */}
-
-      <section className="quiz-container">
-        {/* Progress */}
-
-        <div className="quiz-progress-header">
-          <span>
-            Question {currentQuestion + 1} of {quiz.questions.length}
-          </span>
-
-          <span>{Math.round(progress)}%</span>
-        </div>
-
-        <div className="quiz-progress">
-          <div
-            className="quiz-progress-bar"
-            style={{
-              width: `${progress}%`,
-            }}
-          />
-        </div>
-
-        {/* Question */}
-
-        <article className="quiz-question">
-          <p className="question-number">
-            QUESTION {String(currentQuestion + 1).padStart(2, "0")}
-          </p>
-
-          <h2>{question.question}</h2>
-
-          {/* Options */}
-
-          <div className="quiz-options">
-            {question.options.map((option, index) => {
-              const isSelected = selectedAnswer === index;
-
-              return (
-                <button
-                  key={index}
-                  className={
-                    isSelected ? "quiz-option selected" : "quiz-option"
-                  }
-                  onClick={() => handleAnswerSelect(index)}
-                >
-                  <span className="option-letter">
-                    {String.fromCharCode(65 + index)}
-                  </span>
-
-                  <span>{option}</span>
-                </button>
-              );
-            })}
+        <section className="quiz-container">
+          <div className="quiz-progress-header">
+            <span>
+              Question {currentQuestion + 1} of {quiz.questions.length}
+            </span>
+            <span>{Math.round(progress)}%</span>
           </div>
-        </article>
 
-        {/* Navigation */}
+          <div className="quiz-progress">
+            <div
+              className="quiz-progress-bar"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
 
-        <div className="quiz-navigation">
-          <button
-            className="quiz-nav-button secondary"
-            onClick={handlePrevious}
-            disabled={currentQuestion === 0}
-          >
-            ← Previous
-          </button>
+          <article className="quiz-question">
+            <p className="question-number">
+              Question {String(currentQuestion + 1).padStart(2, "0")}
+            </p>
 
-          {!isLastQuestion ? (
+            <h2>{question.question}</h2>
+
+            <div className="quiz-options">
+              {question.options.map((option, index) => {
+                const isSelected = selectedAnswer === index;
+
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    className={
+                      isSelected ? "quiz-option selected" : "quiz-option"
+                    }
+                    onClick={() => handleAnswerSelect(index)}
+                  >
+                    <span className="option-letter">
+                      {String.fromCharCode(65 + index)}
+                    </span>
+                    <span>{option}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </article>
+
+          <div className="quiz-navigation">
             <button
-              className="quiz-nav-button primary"
-              onClick={handleNext}
-              disabled={selectedAnswer === undefined}
+              type="button"
+              className="quiz-nav-button secondary"
+              onClick={handlePrevious}
+              disabled={currentQuestion === 0}
             >
-              Next →
+              Previous
             </button>
-          ) : (
-            <button
-              className="quiz-nav-button primary"
-              onClick={handleSubmitQuiz}
-              disabled={
-                loading || Object.keys(answers).length !== quiz.questions.length
-              }
-            >
-              {loading ? "Submitting..." : "Submit Quiz ✓"}
-            </button>
-          )}
-        </div>
-      </section>
-    </main>
+
+            {!isLastQuestion ? (
+              <button
+                type="button"
+                className="quiz-nav-button primary"
+                onClick={handleNext}
+                disabled={selectedAnswer === undefined}
+              >
+                Next
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="quiz-nav-button primary"
+                onClick={handleSubmitQuiz}
+                disabled={
+                  loading ||
+                  Object.keys(answers).length !== quiz.questions.length
+                }
+              >
+                {loading ? "Submitting..." : "Submit quiz"}
+              </button>
+            )}
+          </div>
+        </section>
+      </main>
+    </AppShell>
   );
 }
 

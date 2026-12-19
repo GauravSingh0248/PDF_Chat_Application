@@ -1,10 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends
 
-from app.database.document_repository import get_document
-from app.rag.chain import ask_question
+from app.core.dependencies import get_current_user_id
 from app.schemas.chat import ChatRequest, ChatResponse
-
-from app.core.exceptions import (DocumentNotFoundException,DocumentNotReadyException,)
+from app.services.chat_service import send_chat_message
 
 
 router = APIRouter(
@@ -12,70 +10,14 @@ router = APIRouter(
     tags=["Chat"],
 )
 
-@router.post("", response_model=ChatResponse)
-def chat(request: ChatRequest):
 
-    document = get_document(request.document_id)
-
-    if document is None:
-        raise DocumentNotFoundException()
-
-    if document["status"] != "processed":
-        raise DocumentNotReadyException()
-
-    return ask_question(
-        question=request.question,
-        document_id=request.document_id,
-    )
-
-
-
-# def chat(request):
-
-#     try:
-#         document = get_document(request.document_id)
-
-#         if document is None:
-#             raise DocumentNotFoundException()
-
-#     except DocumentNotFoundException:
-#         return {
-#             "error": "Document not found"
-#         }
-
-
-# @router.post("", response_model=ChatResponse)
-# def chat(request: ChatRequest):
-
-#     document = get_document(request.document_id)
-
-#     if document is None:
-#         raise HTTPException(
-#             status_code=404,
-#             detail="Document not found.",
-#         )
-
-#     return ask_question(
-#         question=request.question,
-#         document_id=request.document_id,
-#     )
-
-
-
-# User
-#  ↓
-# POST /api/chat
-#  ↓
-# chat()
-#  ↓
-# get_document()
-#  ↓
-# MySQL → None
-#  ↓
-# raise HTTPException(404)
-#  ↓
-# FastAPI
-#  ↓
-# FastAPI's built-in HTTPException handler
-#  ↓
-# 404 response
+@router.post(
+    "",
+    response_model=ChatResponse,
+    summary="Send a message in an existing chat session",
+)
+async def chat(
+    request: ChatRequest,
+    user_id: str = Depends(get_current_user_id),
+):
+    return await send_chat_message(user_id=user_id, request=request)

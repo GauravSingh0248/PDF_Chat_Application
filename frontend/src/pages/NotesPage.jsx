@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import AppShell from "../components/AppShell";
 import { generateNotes } from "../services/api";
 
 import "./NotesPage.css";
@@ -38,25 +39,21 @@ function NotesPage() {
   }, [documentId]);
 
   return (
-    <main className="notes-page">
-      <div className="notes-container">
-        {/* Back Button */}
+    <AppShell
+      title="Study Notes"
+      subtitle="Simple and clear notes generated from your uploaded document."
+      actions={
         <button
-          className="notes-back-button"
+          type="button"
+          className="btn btn-secondary btn-sm"
           onClick={() => navigate("/documents")}
         >
-          <span>←</span>
-          <span>Back to Documents</span>
+          Back to documents
         </button>
-
-        {/* Page Header */}
-        <header className="notes-header">
-          <p className="eyebrow">DOCUMENT NOTES</p>
-
-          <h1>Study Notes</h1>
-
-          <p>Simple and clear notes generated from your uploaded document.</p>
-        </header>
+      }
+    >
+    <main className="notes-page">
+      <div className="notes-container">
 
         {/* Error */}
         {error && (
@@ -177,6 +174,7 @@ function NotesPage() {
         )}
       </div>
     </main>
+    </AppShell>
   );
 }
 

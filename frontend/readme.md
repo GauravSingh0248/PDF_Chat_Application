@@ -250,24 +250,50 @@ Frontend function:
 deleteDocument(documentId)
 ```
 
-### Chat With Document
+### Chat Sessions and Conversational Chat
+
+Routes:
+
+- `/chat/:documentId`
+- `/chat/:documentId/:sessionId`
+
+The chat page includes a conversation sidebar (new / rename / delete), restores history on refresh, and sends idempotent chat requests.
+
+Session APIs:
+
+```http
+POST   /api/chat/sessions
+GET    /api/chat/sessions?document_id=...
+GET    /api/chat/sessions/{session_id}
+GET    /api/chat/sessions/{session_id}/messages
+PATCH  /api/chat/sessions/{session_id}
+DELETE /api/chat/sessions/{session_id}
+```
+
+Send message:
 
 ```http
 POST /api/chat
 ```
 
-Frontend function:
+Frontend helpers in `src/services/api.js`:
 
 ```javascript
-chatWithDocument(documentId, question)
+createChatSession(documentId)
+listChatSessions(documentId)
+getChatMessages(sessionId)
+renameChatSession(sessionId, title)
+deleteChatSession(sessionId)
+sendChatMessage(sessionId, question, requestId)
 ```
 
 Request:
 
 ```json
 {
-  "document_id": "a7c91e25-...",
-  "question": "Explain gradient descent."
+  "session_id": "session-uuid",
+  "question": "Explain gradient descent.",
+  "request_id": "unique-request-uuid"
 }
 ```
 
@@ -281,7 +307,11 @@ Response:
       "document": "data/uploads/Machine_Learning.pdf",
       "page": 4
     }
-  ]
+  ],
+  "session_id": "session-uuid",
+  "message_id": "message-uuid",
+  "request_id": "unique-request-uuid",
+  "rewritten_question": null
 }
 ```
 

@@ -7,6 +7,7 @@ import ChatPage from "./pages/ChatPage";
 import QuizPage from "./pages/QuizPage";
 import NotesPage from "./pages/NotesPage";
 import PyqPage from "./pages/PyqPage";
+import ArchivedChatsPage from "./pages/ArchivedChatsPage";
 
 function App() {
   return (
@@ -16,7 +17,10 @@ function App() {
 
         <Route path="/documents" element={<DocumentsPage />} />
 
+        <Route path="/chats/archived" element={<ArchivedChatsPage />} />
+
         <Route path="/chat/:documentId" element={<ChatPage />} />
+        <Route path="/chat/:documentId/:sessionId" element={<ChatPage />} />
 
         <Route path="/quiz/:documentId" element={<QuizPage />} />
 

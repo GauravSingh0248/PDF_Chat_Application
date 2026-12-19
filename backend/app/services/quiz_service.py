@@ -1,5 +1,6 @@
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_groq import ChatGroq
 
+from app.core.config import get_settings
 from app.rag.prompt import QUIZ_PROMPT
 from app.rag.retriever import get_document_chunks
 from app.schemas.quiz import GeneratedQuiz, QuizSubmitRequest, QuizResult, QuizSubmitResponse
@@ -33,8 +34,9 @@ def generate_quiz(document_id: str, number_of_questions: int):
     if not context:
         raise ValueError("No content found for this document.")
 
-    llm = ChatGoogleGenerativeAI(
-        model="gemini-3.6-flash",
+    settings = get_settings()
+    llm = ChatGroq(
+        model=settings.groq_chat_model,
         temperature=0,
     )
 

@@ -31,18 +31,23 @@ def _with_cors(request: Request, response: JSONResponse) -> JSONResponse:
     return response
 
 
+def _error_payload(exc: AppException) -> dict:
+    error = {
+        "code": exc.code,
+        "message": exc.message,
+    }
+    if exc.request_id:
+        error["request_id"] = exc.request_id
+    return {"error": error}
+
+
 async def app_exception_handler(
     request: Request,
     exc: AppException,
 ):
     return JSONResponse(
         status_code=exc.status_code,
-        content={
-            "error": {
-                "code": exc.code,
-                "message": exc.message,
-            }
-        },
+        content=_error_payload(exc),
     )
 
 

@@ -1016,12 +1016,32 @@ Example `.env.example`:
 
 ``` env
 GOOGLE_API_KEY=your_google_api_key
+GROQ_API_KEY=your_groq_api_key
+
 MYSQL_HOST=localhost
 MYSQL_PORT=3306
 MYSQL_USER=your_mysql_user
 MYSQL_PASSWORD=your_mysql_password
 MYSQL_DATABASE=pdf_chat
+
+MONGODB_URI=your_mongodb_atlas_uri
+MONGODB_DATABASE=edumind_ai
+MONGODB_USERNAME=
+MONGODB_PASSWORD=
+MONGODB_CONNECT_TIMEOUT_MS=10000
+MONGODB_SERVER_SELECTION_TIMEOUT_MS=10000
+
+APP_ENV=development
+DEV_USER_ID=dev-user-001
+
+CHAT_HISTORY_MAX_TURNS=5
+CHAT_CONTEXT_TOKEN_BUDGET=2000
+CHAT_RETRIEVAL_K=4
+GEMINI_CHAT_MODEL=gemini-3.6-flash
+GEMINI_REWRITE_MODEL=gemini-3.6-flash
 ```
+
+Persistent chat history, MongoDB collections, context management, and the updated chat API are documented in [docs/CHAT_HISTORY.md](docs/CHAT_HISTORY.md).
 
 Never commit the real `.env` file.
 

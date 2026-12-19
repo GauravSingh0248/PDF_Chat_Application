@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 
+import AppShell from "../components/AppShell";
+import ConfirmDialog from "../components/ConfirmDialog";
 import {
   analyzePyq,
+  deleteDocument,
   getDocuments,
   uploadDocument,
 } from "../services/api";
@@ -10,7 +12,6 @@ import {
 import "./PyqPage.css";
 
 function PyqPage() {
-  const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
   const [documents, setDocuments] = useState([]);
@@ -20,6 +21,8 @@ function PyqPage() {
   const [loadingDocs, setLoadingDocs] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
   const [error, setError] = useState("");
 
   const loadDocuments = async () => {
@@ -134,23 +137,36 @@ function PyqPage() {
     }
   };
 
+  const confirmDeleteDocument = async () => {
+    if (!pendingDelete) {
+      return;
+    }
+
+    const documentId = pendingDelete.document_id;
+
+    try {
+      setDeletingId(documentId);
+      setError("");
+      await deleteDocument(documentId);
+      setDocuments((current) =>
+        current.filter((document) => document.document_id !== documentId),
+      );
+      setSelectedIds((current) => current.filter((id) => id !== documentId));
+      setPendingDelete(null);
+    } catch (err) {
+      setError(err.message || "Failed to delete document.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
+    <AppShell
+      title="PYQ Analysis"
+      subtitle="Upload multiple previous-year papers for the same subject, select them, and find repeated questions, similar patterns, and important topics across years."
+    >
     <main className="pyq-page">
       <div className="pyq-container">
-        <button className="pyq-back-button" onClick={() => navigate("/")}>
-          <span>←</span>
-          <span>Back to Home</span>
-        </button>
-
-        <header className="pyq-header">
-          <p className="eyebrow">SEPARATE WORKSPACE</p>
-          <h1>PYQ Analysis</h1>
-          <p>
-            Upload multiple previous-year papers for the same subject, select
-            them, and find repeated questions, similar patterns, and important
-            topics across years.
-          </p>
-        </header>
 
         <section className="pyq-controls">
           <div className="pyq-control-row">
@@ -223,20 +239,34 @@ function PyqPage() {
                 const selected = selectedIds.includes(document.document_id);
 
                 return (
-                  <label
+                  <div
                     key={document.document_id}
                     className={`pyq-select-card${selected ? " selected" : ""}`}
                   >
-                    <input
-                      type="checkbox"
-                      checked={selected}
-                      onChange={() => toggleSelection(document.document_id)}
-                    />
-                    <div>
-                      <h3 title={document.filename}>{document.filename}</h3>
-                      <p>{document.status}</p>
-                    </div>
-                  </label>
+                    <label className="pyq-select-main">
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={() => toggleSelection(document.document_id)}
+                        disabled={analyzing || deletingId === document.document_id}
+                      />
+                      <div>
+                        <h3 title={document.filename}>{document.filename}</h3>
+                        <p>{document.status}</p>
+                      </div>
+                    </label>
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-sm pyq-delete-button"
+                      onClick={() => setPendingDelete(document)}
+                      disabled={analyzing || deletingId === document.document_id}
+                      aria-label={`Delete ${document.filename}`}
+                    >
+                      {deletingId === document.document_id
+                        ? "Deleting..."
+                        : "Delete"}
+                    </button>
+                  </div>
                 );
               })}
             </div>
@@ -360,7 +390,26 @@ function PyqPage() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title="Delete uploaded PDF?"
+        message={
+          pendingDelete
+            ? `Permanently remove "${pendingDelete.filename}" from your workspace? Its embeddings will be deleted. Chat history for this file will be kept in Archived chats.`
+            : ""
+        }
+        confirmLabel="Delete PDF"
+        busy={Boolean(deletingId)}
+        onCancel={() => {
+          if (!deletingId) {
+            setPendingDelete(null);
+          }
+        }}
+        onConfirm={confirmDeleteDocument}
+      />
     </main>
+    </AppShell>
   );
 }
 

@@ -9,18 +9,18 @@ function LandingPage() {
 
   return (
     <main className="landing-page">
-      <nav className="navbar">
-        <div className="logo">
-          PDF<span>Chat</span>
-        </div>
+      <nav className="landing-nav">
+        <button
+          type="button"
+          className="brand"
+          onClick={() => navigate("/")}
+        >
+          Academic Document <span>Intelligence</span>
+        </button>
 
         <div className="nav-links">
           <a href="#features">Features</a>
-
-          <a href="#how-it-works">How It Works</a>
-
-          <a href="#about">About</a>
-
+          <a href="#how-it-works">How it works</a>
           <button
             type="button"
             className="nav-text-link"
@@ -30,173 +30,128 @@ function LandingPage() {
           </button>
         </div>
 
-        <button className="nav-start-button" onClick={handleStart}>
-          Let's Start
-          <span>→</span>
+        <button type="button" className="btn btn-primary" onClick={handleStart}>
+          Open workspace
         </button>
       </nav>
 
       <section className="hero">
         <div className="hero-content">
-          <p className="eyebrow">AI POWERED DOCUMENT INTELLIGENCE</p>
-
+          <p className="eyebrow">Academic document intelligence</p>
           <h1>
-            Your PDFs.
+            Study from your PDFs.
             <br />
-            <span>Your Questions.</span>
-            <br />
-            One Conversation.
+            <span>Ask with confidence.</span>
           </h1>
-
           <p className="hero-description">
-            Upload your documents and have a conversation with them. Ask
-            questions, understand complex topics, and find information
-            instantly.
+            Upload course material, ask follow-up questions with saved chat
+            history, generate quizzes and notes, and analyze previous-year
+            papers in one workspace.
           </p>
-
-          <button className="start-button" onClick={handleStart}>
-            Let's Start
-            <span>→</span>
+          <button type="button" className="btn btn-primary" onClick={handleStart}>
+            Get started
           </button>
         </div>
 
-        <div className="hero-visual">
-          <div className="document-card">
-            <div className="document-header">
-              <div className="pdf-icon">PDF</div>
-
+        <div className="hero-visual" aria-hidden="true">
+          <div className="preview-card">
+            <div className="preview-header">
+              <div className="preview-badge">PDF</div>
               <div>
-                <p>Machine_Learning.pdf</p>
-                <small>24 pages</small>
+                <p>Database_Systems.pdf</p>
+                <small>Processed · ready for chat</small>
               </div>
             </div>
-
-            <div className="chat-preview">
-              <div className="user-message">Explain gradient descent.</div>
-
-              <div className="ai-message">
-                <div className="ai-label">AI</div>
-
-                <p>
-                  Gradient descent is an optimization algorithm used to minimize
-                  a function by iteratively moving in the direction of the
-                  steepest descent.
-                </p>
+            <div className="preview-chat">
+              <div className="preview-user">What is normalization?</div>
+              <div className="preview-ai">
+                Normalization organizes tables to reduce redundancy and improve
+                data integrity.
+              </div>
+              <div className="preview-user">Explain its types.</div>
+              <div className="preview-ai">
+                Common forms include 1NF, 2NF, 3NF, and BCNF...
               </div>
             </div>
           </div>
         </div>
       </section>
-      <section id="features" className="landing-section features-section">
+
+      <section id="features" className="landing-section">
         <div className="section-intro">
-          <p className="eyebrow">WHY PDFCHAT</p>
-
+          <p className="eyebrow">Why it helps</p>
           <h2>
-            Your documents,
+            Built for study workflows,
             <br />
-            <span>finally interactive.</span>
+            <span>not generic chat demos.</span>
           </h2>
-
           <p>
-            Stop searching through pages manually. Ask questions and let your
-            documents give you the answers.
+            Clear answers grounded in your documents, with conversation memory
+            and practical academic tools.
           </p>
         </div>
 
         <div className="features-grid">
-          <div className="feature-card">
+          <article className="feature-card">
             <div className="feature-number">01</div>
-
-            <div className="feature-icon">?</div>
-
-            <h3>Ask Anything</h3>
-
+            <h3>Context-aware chat</h3>
             <p>
-              Ask questions naturally and get answers based on the content of
-              your uploaded documents.
+              Follow-up questions stay in the same conversation, with sources
+              linked back to pages in your PDF.
             </p>
-          </div>
-
-          <div className="feature-card">
+          </article>
+          <article className="feature-card">
             <div className="feature-number">02</div>
-
-            <div className="feature-icon">AI</div>
-
-            <h3>Grounded Answers</h3>
-
+            <h3>Quizzes and notes</h3>
             <p>
-              Responses are generated from relevant document content instead of
-              relying only on general knowledge.
+              Generate practice questions and study notes from the same uploaded
+              material.
             </p>
-          </div>
-
-          <div className="feature-card">
+          </article>
+          <article className="feature-card">
             <div className="feature-number">03</div>
-
-            <div className="feature-icon">↗</div>
-
-            <h3>Source References</h3>
-
+            <h3>PYQ analysis</h3>
             <p>
-              See the document and page from which the retrieved information
-              came.
+              Compare previous-year papers to spot repeated topics and question
+              patterns.
             </p>
-          </div>
+          </article>
         </div>
       </section>
 
-      <section id="how-it-works" className="landing-section process-section">
+      <section id="how-it-works" className="landing-section">
         <div className="section-intro">
-          <p className="eyebrow">HOW IT WORKS</p>
-
+          <p className="eyebrow">How it works</p>
           <h2>
-            From PDF to
+            From upload to
             <br />
-            <span>conversation.</span>
+            <span>understanding.</span>
           </h2>
         </div>
 
         <div className="process-list">
           <div className="process-item">
             <span className="process-number">01</span>
-
             <div>
               <h3>Upload</h3>
-
-              <p>Upload the PDF you want to understand.</p>
+              <p>Add a PDF from your course or exam prep material.</p>
             </div>
           </div>
-
           <div className="process-item">
             <span className="process-number">02</span>
-
             <div>
               <h3>Process</h3>
-
-              <p>
-                Your document is processed, split into meaningful chunks, and
-                indexed.
-              </p>
+              <p>The document is chunked, embedded, and indexed for retrieval.</p>
             </div>
           </div>
-
           <div className="process-item">
             <span className="process-number">03</span>
-
             <div>
-              <h3>Ask</h3>
-
-              <p>Ask questions about anything contained in your document.</p>
-            </div>
-          </div>
-
-          <div className="process-item">
-            <span className="process-number">04</span>
-
-            <div>
-              <h3>Understand</h3>
-
-              <p>Receive an answer with relevant source and page references.</p>
+              <h3>Ask and revisit</h3>
+              <p>
+                Chat with memory, return to earlier sessions, or branch into a
+                new conversation.
+              </p>
             </div>
           </div>
         </div>
@@ -204,50 +159,36 @@ function LandingPage() {
 
       <section id="about" className="landing-section about-section">
         <div className="about-content">
-          <p className="eyebrow">ABOUT PDFCHAT</p>
-
+          <p className="eyebrow">About</p>
           <h2>
-            Turn static documents
+            Turn static PDFs into
             <br />
-            into <span>conversations.</span>
+            <span>study conversations.</span>
           </h2>
-
           <p>
-            PDFChat is a RAG-powered document assistant designed to make
-            information inside PDFs easier to understand and explore.
-          </p>
-
-          <p>
-            Instead of manually searching through pages, you can simply ask a
-            question and receive an answer grounded in your document.
+            Academic Document Intelligence is a RAG-powered academic assistant.
+            Answers are grounded in your uploaded documents, with chat history
+            saved so follow-ups stay coherent.
           </p>
         </div>
-
         <div className="about-highlight">
           <div className="about-highlight-inner">
             <span>PDF</span>
-
             <span className="arrow">→</span>
-
-            <span>AI</span>
-
+            <span>RETRIEVE</span>
             <span className="arrow">→</span>
-
             <span>ANSWER</span>
           </div>
         </div>
       </section>
 
       <footer className="landing-footer">
-        <div className="logo">
-          PDF<span>Chat</span>
+        <div className="brand">
+          Academic Document <span>Intelligence</span>
         </div>
-
-        <p>Chat with your documents.</p>
-
-        <button className="nav-start-button" onClick={handleStart}>
-          Let's Start
-          <span>→</span>
+        <p>Chat with your documents. Keep your conversations.</p>
+        <button type="button" className="btn btn-secondary" onClick={handleStart}>
+          Open workspace
         </button>
       </footer>
     </main>
